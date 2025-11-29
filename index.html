@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Passport Drinking Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+      color-scheme: dark light;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.2rem;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h1 {
+      font-size: 1.6rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      margin-bottom: 1rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .controls label {
+      font-size: 0.85rem;
+      color: #cbd5f5;
+    }
+
+    .controls input[type="number"] {
+      width: 4rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 999px;
+      border: 1px solid #374151;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .controls input[type="number"]:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    button {
+      display: block;
+      width: 100%;
+      padding: 0.75rem 1rem;
+      margin: 0.4rem 0;
+      border-radius: 999px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: #38bdf8;
+      color: #020617;
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease,
+        background 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.25);
+    }
+
+    button.secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+      box-shadow: none;
+      border: 1px solid #374151;
+      width: 100%;
+    }
+
+    button.ghost {
+      background: #020617;
+      color: #e5e7eb;
+      box-shadow: none;
+      border: 1px solid #1f2937;
+      font-size: 0.9rem;
+      margin-top: 0.2rem;
+    }
+
+    section {
+      margin-top: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 0.9rem;
+      background: #020617;
+      border: 1px solid #1f2937;
+    }
+
+    #questionsList {
+      padding-left: 1.2rem;
+      margin: 0.5rem 0 0.2rem;
+    }
+
+    #questionsList li {
+      margin-bottom: 0.4rem;
+      line-height: 1.35;
+    }
+
+    .hint {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 0.4rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      border-radius: 0.8rem;
+      border: 1px solid #374151;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.9rem;
+      background: #020617;
+      color: #e5e7eb;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: #38bdf8;
+      box-shadow: 0 0 0 1px #38bdf8;
+    }
+
+    details {
+      margin-top: 0.2rem;
+    }
+
+    details summary {
+      cursor: pointer;
+      list-style: none;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .summary-label::before {
+      content: "▶ ";
+      font-size: 0.8rem;
+    }
+
+    details[open] .summary-label::before {
+      content: "▼ ";
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: #0f172a;
+      color: #e5e7eb;
+      border: 1px solid #1f2937;
+      margin-left: 0.3rem;
+      vertical-align: middle;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #e5e7eb;
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid #374151;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (prefers-color-scheme: light) {
+      body {
+        background: #f3f4f6;
+        color: #111827;
+      }
+
+      section {
+        background: #ffffff;
+        border-color: #e5e7eb;
+      }
+
+      textarea {
+        background: #f9fafb;
+        color: #111827;
+        border-color: #d1d5db;
+      }
+
+      button.secondary {
+        background: #f9fafb;
+        color: #111827;
+        border-color: #d1d5db;
+      }
+
+      button.ghost {
+        background: #ffffff;
+        color: #111827;
+        border-color: #d1d5db;
+      }
+
+      .toast {
+        background: #111827;
+        color: #f9fafb;
+        border-color: #111827;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Passport Game</h1>
+    <div class="subtitle">
+      Put the passports on the table, pick one of the questions, order the
+      names, and let everyone guess which question you chose.
+    </div>
+
+    <div class="controls">
+      <label for="questionCountInput">Questions per round:</label>
+      <input
+        id="questionCountInput"
+        type="number"
+        min="1"
+        max="20"
+        step="1"
+        value="5"
+      />
+    </div>
+
+    <button id="newRoundBtn">New Round – pick questions</button>
+    <button id="toggleTargetBtn" class="ghost">
+      Show which question to rank
+    </button>
+
+    <section aria-label="Round questions">
+      <strong>Current round questions</strong>
+      <ol id="questionsList"></ol>
+      <p class="hint">
+        Secretly use the “Show which question to rank” button to see
+        <b>which number</b> everyone has to rank. Put the passports from
+        “most likely” to “least likely” for that question. Everyone else
+        has to guess which question you picked.
+      </p>
+    </section>
+
+    <section aria-label="Question list editor">
+      <details>
+        <summary>
+          <span class="summary-label">Question list & settings</span>
+          <span class="badge">editable</span>
+        </summary>
+        <p class="hint">
+          Edit the list below. Use <b>one question per line</b>. Then tap
+          <b>Save question list</b>. The app will remember it on this device.
+        </p>
+        <textarea id="questionsInput"></textarea>
+        <button id="saveQuestionsBtn" class="secondary">
+          Save question list
+        </button>
+        <p class="hint">
+          Tip: you can paste in a long list (e.g. 1000 questions). The app will
+          randomly pick as many as you chose for each round.
+        </p>
+      </details>
+    </section>
+  </div>
+
+  <div id="toast" class="toast">Saved.</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "passportGameQuestions";
+      const questionsListEl = document.getElementById("questionsList");
+      const newRoundBtn = document.getElementById("newRoundBtn");
+      const questionsInput = document.getElementById("questionsInput");
+      const saveQuestionsBtn = document.getElementById("saveQuestionsBtn");
+      const toastEl = document.getElementById("toast");
+      const questionCountInput = document.getElementById("questionCountInput");
+      const toggleTargetBtn = document.getElementById("toggleTargetBtn");
+
+      const defaultQuestions = [
+        "Most likely to cheat.",
+        "Most likely to simp.",
+        "Most likely to cry during sex.",
+        "Most likely to move to a different country.",
+        "Most likely to move back in with their parents.",
+        "Most likely to be hatecrimed.",
+        "Most likely to be profiled by the police.",
+        "Most likely to cheat at a game.",
+        "Most likely to quit their job.",
+        "Most likely to drop out of school.",
+        "Most likely to do a school shooting.",
+        "Most likely to kill themselves.",
+        "Most likely to kill their partner.",
+        "Most likely to kill a family member for inheritance.",
+        "Most likely to kill themselves doing something stupid.",
+        "Most likely to kill animals for fun.",
+        "Most likely to kill the president.",
+        "Most likely to kill the vibe.",
+        "Most likely to kill someone drunk driving.",
+        "Most likely to kill their ex.",
+        "Most likely to do something with their lives.",
+        "Most likely to do nothing with their lives.",
+        "Most likely to do heroin.",
+        "Most likely to do cocaine.",
+        "Most likely to do a random pill.",
+        "Most likely to fuck a family member.",
+        "Most likely to fuck in public.",
+        "Most likely to fuck me.",
+        "Most likely to fuck the person on the right of me.",
+        "Most likely to fuck a celebrity.",
+        "Most likely to fuck a sexworker.",
+        "Most likely to fuck without protection.",
+        "Most likely to fuck a cartoon character if they could.",
+        "Most likely to fuck through a glory hole.",
+        "Most likely to fuck a stranger.",
+        "Most likely to die from drug overdose.",
+        "Most likely to die from old age.",
+        "Most likely to die from syphilis.",
+        "Most likely to die from the flu.",
+        "Most likely to die from a heartbreak.",
+        "Most likely to die from a freak accident in the zoo.",
+        "Most likely to die from boredom.",
+        "Most likely to die from an alcohol overdose.",
+        "Most likely to die from stress.",
+        "Most likely to go to jail for terrorism.",
+        "Most likely to go to jail for indecent exposure.",
+        "Most likely to go to jail for murder.",
+        "Most likely to go to jail for cussing out a police officer.",
+        "Most likely to go to jail for crimes against humanity.",
+        "Most likely to go to jail for a hate crime.",
+        "Most likely to go to jail for tax fraud.",
+        "Most likely to go to jail for stalking.",
+        "Most likely to be awarded an honorary degree.",
+        "Most likely to be awarded an oscar.",
+        "Most likely to be awarded a Grammy.",
+        "Most likely to be awarded a sports trophy.",
+        "Most likely to go on an impulsive trip.",
+        "Most likely to go skinny dipping.",
+        "Most likely to go to church on Sunday in the future.",
+        "Most likely to go on a fishing trip with the bros.",
+        "Most likely to go home early on a night out.",
+        "Most likely to go home with someone on the first date.",
+        "Most likely to go on welfare.",
+        "Most likely to go on sick leave.",
+        "Most likely to be a virgin.",
+        "Most likely to be a cuck.",
+        "Most likely to be hit on by a stranger.",
+        "Most likely to be a secret spy.",
+        "Most likely to be a reptilian.",
+        "Most likely to be autistic.",
+        "Most likely to be a MILF/DILF at old age.",
+        "Most likely to buy their friend a drink.",
+        "Most likely to buy someone an expensive gift.",
+        "Most likely to buy something they really don't need.",
+        "Most likely to buy someone's used underwear.",
+        "Most likely to buy a weapon.",
+        "Most likely to get an STD.",
+        "Most likely to get rejected from berghain.",
+        "Most likely to get a concussion.",
+        "Most likely to get their drink spiked.",
+        "Most likely to get drunk fast.",
+        "Most likely to get cancelled on twitter.",
+        "Most likely to get targeted by the Nazis.",
+        "Most likely to get punched in the face.",
+        "Most likely to get their sextape leaked.",
+        "Most likely to get worms.",
+        "Most likely to get plastic surgery.",
+        "Most likely to get a boob job or penis enlargement.",
+        "Most likely to get institutionalised.",
+        "Most likely to get a face tattoo.",
+        "Most likely to join the military.",
+        "Most likely to join ISIS.",
+        "Most likely to join a hate group.",
+        "Most likely to join a group on a terrorist watch list.",
+        "Most likely to join a reading group.",
+        "Most likely to join a band.",
+        "Most likely to join a cult.",
+        "Most likely to join the mafia.",
+        "Most likely to join me in a suicide pact.",
+        "Most likely to become president.",
+        "Most likely to become famous.",
+        "Most likely to become unintentionally famous.",
+        "Most likely to become a meme.",
+        "Most likely to become infamous.",
+        "Most likely to become religious.",
+        "Most likely to come out as a different sexuality from their current one.",
+        "Most likely to come out as transgender (from their current gender Identity).",
+        "Most likely to come out as non-binary.",
+        "Most likely to come out as a pedophile.",
+        "Most likely to come out as poly.",
+        "Most likely to come out as a twink-a-holic.",
+        "Most likely to come out as secretly racist.",
+        "Most likely to come out as a swifty.",
+        "Most likely to come out as asexual.",
+        "Most likely to come out as a cannibal.",
+        "Most likely to have a threesome.",
+        "Most likely to have money in the future.",
+        "Most likely to have a good job in the future.",
+        "Most likely to have masterbated today.",
+        "Most likely to have had a secret lobotomy at a young age.",
+        "Most likely to have been dropped on their head as a baby.",
+        "Most likely to have a porn folder on their computer.",
+        "Most likely to have had inappropriate thoughts about one of their parents.",
+        "Most likely to have an addictive personality.",
+        "Most likely to have a condom with them.",
+        "Most likely to have masterbated at school.",
+        "Most likely to enjoy anal.",
+        "Most likely to enjoy vanilla sex the most.",
+        "Most likely to enjoy BDSM.",
+        "Most likely to enjoy a shit movie.",
+        "Most likely to enjoy McDonald's.",
+        "Most likely to enjoy being humiliated.",
+        "Most likely to make a sextape.",
+        "Most likely to make an amazing dinner.",
+        "Most likely to make love with the lights out.",
+        "Most likely to make out with a stranger.",
+        "Most likely to make money doing something illegal.",
+        "Most likely to make me do something I don't want to do.",
+        "Most likely to make me laugh.",
+        "Most likely to make me feel uncomfortable.",
+        "Most likely to lie about their age.",
+        "Most likely to lie about their bodycount.",
+        "Most likely to lie about how much they read.",
+        "Most likely to lie about their sexual orientation.",
+        "Most likely to lie about their Spotify wrapped.",
+        "The best at sports.",
+        "The best at sex.",
+        "The best at oral.",
+        "The best at learning a new skill.",
+        "The best at dancing.",
+        "The best at lying.",
+        "The best at manual labour.",
+        "The best at singing.",
+        "The best at parenting.",
+        "The best at choosing a significant other.",
+        "The best at arguing.",
+        "The best at handling spicy food.",
+        "The biggest pussy.",
+        "The biggest crybaby.",
+        "The biggest weeb.",
+        "The biggest nerd.",
+        "The biggest dick (if you were born with one).",
+        "The biggest mommy's child.",
+        "The biggest slut.",
+        "The biggest appetite.",
+        "The biggest red flag.",
+        "The biggest boomer.",
+        "The biggest millennial.",
+        "The biggest glowup.",
+        "The most brainrot.",
+        "The most freaky.",
+        "The most crazy.",
+        "The most sensitive.",
+        "The most empathetic.",
+        "The most cowardly.",
+        "The most athletic.",
+        "The most cultured.",
+        "The most intelligent.",
+        "The most swagged up.",
+        "The most culturally bourgeois.",
+        "The most ballsy.",
+        "The most hot."
+      ];
+
+      let questionPool = [];
+      let targetIndex = null;
+      let targetVisible = false;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 1800);
+      }
+
+      function loadQuestions() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored && stored.trim().length > 0) {
+            questionPool = stored
+              .split("\n")
+              .map((q) => q.trim())
+              .filter((q) => q.length > 0);
+          } else {
+            questionPool = [...defaultQuestions];
+          }
+        } catch (e) {
+          questionPool = [...defaultQuestions];
+        }
+        questionsInput.value = questionPool.join("\n");
+      }
+
+      function saveQuestions() {
+        const raw = questionsInput.value || "";
+        const lines = raw
+          .split("\n")
+          .map((q) => q.trim())
+          .filter((q) => q.length > 0);
+
+        if (lines.length === 0) {
+          alert("Please add at least one question.");
+          return;
+        }
+
+        questionPool = lines;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, questionPool.join("\n"));
+        } catch (e) {}
+
+        showToast("Question list saved.");
+      }
+
+      function pickRandomQuestions(count) {
+        const pool = questionPool.filter((q) => q && q.trim().length > 0);
+
+        if (pool.length === 0) {
+          alert("Your question list is empty. Add some questions first.");
+          return [];
+        }
+
+        const n = Math.min(count, pool.length);
+        const shuffled = [...pool].sort(() => Math.random() - 0.5);
+        return shuffled.slice(0, n);
+      }
+
+      function updateTargetButton() {
+        if (targetIndex === null) {
+          toggleTargetBtn.textContent = "Show which question to rank";
+          return;
+        }
+        if (targetVisible) {
+          toggleTargetBtn.textContent =
+            "Question to rank: #" + targetIndex + " (tap to hide)";
+        } else {
+          toggleTargetBtn.textContent = "Show which question to rank";
+        }
+      }
+
+      function renderRound() {
+        let desiredCount = parseInt(questionCountInput.value, 10);
+        if (isNaN(desiredCount) || desiredCount < 1) {
+          desiredCount = 5;
+          questionCountInput.value = "5";
+        }
+
+        const questions = pickRandomQuestions(desiredCount);
+        questionsListEl.innerHTML = "";
+
+        questions.forEach((q) => {
+          const li = document.createElement("li");
+          li.textContent = q;
+          questionsListEl.appendChild(li);
+        });
+
+        if (questions.length > 0) {
+          targetIndex = Math.floor(Math.random() * questions.length) + 1; // 1-based
+        } else {
+          targetIndex = null;
+        }
+        targetVisible = false;
+        updateTargetButton();
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function toggleTarget() {
+        if (targetIndex === null) {
+          alert("Start a new round first.");
+          return;
+        }
+        targetVisible = !targetVisible;
+        updateTargetButton();
+      }
+
+      newRoundBtn.addEventListener("click", renderRound);
+      saveQuestionsBtn.addEventListener("click", saveQuestions);
+      toggleTargetBtn.addEventListener("click", toggleTarget);
+
+      loadQuestions();
+      renderRound();
+    })();
+  </script>
+</body>
+</html>
